@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="VÉRA STUDIO - Tienda online de moda para mujer y hombre en Ecuador.">
+  <title>VÉRA STUDIO | Moda para todos</title>
+  <style>
+    :root{
+      --ink:#292522;--muted:#77716c;--cream:#f8f5f0;--paper:#fffdfa;
+      --rose:#d9aaa4;--rose-dark:#a96f6b;--line:#e9e2da;--green:#526b59;
+      --shadow:0 12px 35px rgba(40,30,20,.09)
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    a{color:inherit;text-decoration:none}
+    .topbar{background:var(--ink);color:white;text-align:center;padding:9px 14px;font-size:12px;letter-spacing:.12em}
+    header{position:sticky;top:0;z-index:10;background:rgba(255,253,250,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+    .nav{max-width:1200px;margin:auto;min-height:76px;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .logo{font-family:Georgia,serif;font-size:27px;letter-spacing:.17em;font-weight:bold}
+    .logo span{display:block;font:9px Arial,sans-serif;letter-spacing:.35em;text-align:center;margin-top:4px}
+    .links{display:flex;gap:26px;font-size:13px;text-transform:uppercase;letter-spacing:.1em}
+    .links a:hover{color:var(--rose-dark)}
+    .nav-actions{display:flex;gap:10px;align-items:center}
+    .icon-btn{border:1px solid var(--line);background:white;border-radius:50px;padding:10px 13px}
+    .count{display:inline-grid;place-items:center;background:var(--rose-dark);color:white;border-radius:50%;width:19px;height:19px;font-size:11px;margin-left:5px}
+    .hero{max-width:1200px;margin:25px auto 55px;padding:0 22px}
+    .hero-inner{min-height:440px;background:linear-gradient(90deg,rgba(28,25,23,.64),rgba(28,25,23,.08)),url('https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1800&q=85') center 42%/cover;display:flex;align-items:center;padding:clamp(28px,7vw,85px);color:white}
+    .hero-copy{max-width:510px}
+    .eyebrow{font-size:11px;letter-spacing:.25em;text-transform:uppercase}
+    h1{font:clamp(42px,7vw,76px)/1.02 Georgia,serif;margin:18px 0}
+    .hero p{font-size:15px;line-height:1.8;max-width:420px;color:#f4eeea}
+    .btn{border:0;background:var(--ink);color:white;padding:14px 22px;letter-spacing:.1em;text-transform:uppercase;font-size:11px;transition:.2s}
+    .btn:hover{background:var(--rose-dark)}
+    .btn:disabled{opacity:.5;cursor:wait}
+    .btn-light{background:white;color:var(--ink);margin-top:12px}
+    .section{max-width:1200px;margin:0 auto 65px;padding:0 22px}
+    .section-head{text-align:center;margin-bottom:27px}
+    .section-head h2{font:36px Georgia,serif;margin:8px 0}
+    .section-head p{color:var(--muted);font-size:13px}
+    .category-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .category-card{min-height:260px;position:relative;overflow:hidden;background:#eee}
+    .category-card img{width:100%;height:330px;object-fit:cover;display:block;transition:transform .5s}
+    .category-card:hover img{transform:scale(1.04)}
+    .category-label{position:absolute;left:25px;bottom:24px;color:white;text-shadow:0 2px 10px #333}
+    .category-label h3{font:35px Georgia,serif;margin:0 0 12px}
+    .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+    .filters{display:flex;gap:8px;flex-wrap:wrap}
+    .filter{background:white;border:1px solid var(--line);padding:10px 15px;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+    .filter.active,.filter:hover{background:var(--ink);color:white;border-color:var(--ink)}
+    .search-sort{display:flex;gap:8px}
+    .search-sort input,.search-sort select{border:1px solid var(--line);background:white;padding:10px 12px;min-width:150px}
+    .products{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 16px}
+    .product{min-width:0}
+    .product-image{position:relative;background:var(--cream);overflow:hidden;aspect-ratio:3/4}
+    .product-image img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+    .product:hover .product-image img{transform:scale(1.04)}
+    .tag{position:absolute;top:12px;left:12px;background:white;padding:6px 9px;font-size:9px;letter-spacing:.1em;text-transform:uppercase}
+    .product-info{padding:12px 2px}
+    .product-category{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+    .product-name{font:18px Georgia,serif;margin:6px 0}
+    .price{font-size:14px;font-weight:bold}
+    .tax-note{font-size:10px;color:var(--muted);margin-top:4px}
+    .add-btn{width:100%;margin-top:10px;padding:11px;border:1px solid var(--ink);background:transparent;text-transform:uppercase;font-size:10px;letter-spacing:.1em}
+    .add-btn:hover{background:var(--ink);color:white}
+    /* Selector de variantes estilo ventana de detalle */
+    .detail-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;visibility:hidden;transition:all .3s;z-index:250;display:flex;align-items:center;justify-content:center;padding:20px}
+    .detail-overlay.show{opacity:1;visibility:visible}
+    .detail-modal{position:relative;background:var(--paper);width:min(820px,100%);max-height:90vh;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;transform:scale(.95);transition:transform .3s;box-shadow:var(--shadow)}
+    .detail-overlay.show .detail-modal{transform:scale(1)}
+    .detail-image{background:var(--cream);position:relative;min-height:420px}
+    .detail-image img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+    .detail-info{padding:32px;display:flex;flex-direction:column}
+    .detail-close{position:absolute;top:14px;right:14px;z-index:3;background:white;border:0;width:38px;height:38px;border-radius:50%;font-size:22px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+    .detail-category{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-bottom:7px}
+    .detail-name{font:30px Georgia,serif;margin:0 0 10px}
+    .detail-price{font-size:19px;font-weight:bold;margin-bottom:14px}
+    .detail-description{font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:20px}
+    .option-group{margin-bottom:18px}
+    .option-label{font-size:11px;font-weight:bold;margin-bottom:9px;text-transform:uppercase;letter-spacing:.08em}
+    .option-label span{font-weight:normal;color:var(--muted);text-transform:none;letter-spacing:0}
+    .size-options,.color-options{display:flex;gap:8px;flex-wrap:wrap}
+    .size-option,.color-option{min-width:42px;padding:9px 13px;border:1.5px solid var(--line);background:white;font-size:12px;font-weight:bold;transition:.2s}
+    .size-option:hover,.color-option:hover{border-color:var(--ink)}
+    .size-option.active,.color-option.active{background:var(--ink);color:white;border-color:var(--ink)}
+    .color-option{display:flex;align-items:center;gap:7px}
+    .color-swatch{width:17px;height:17px;border-radius:50%;border:1px solid rgba(0,0,0,.18);display:inline-block}
+    .detail-quantity{display:flex;align-items:center;gap:13px;margin:3px 0 20px}
+    .detail-quantity strong{font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+    .quantity-control{display:flex;align-items:center;gap:10px}
+    .quantity-control button{width:32px;height:32px;border:1px solid var(--line);background:white;font-weight:bold}
+    .quantity-control span{min-width:20px;text-align:center;font-weight:bold}
+    .detail-add{width:100%;padding:15px;background:var(--rose-dark);color:white;border:0;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;font-size:11px;margin-top:auto}
+    .detail-add:hover{background:var(--ink)}
+    .benefits{background:var(--cream);padding:34px 22px;margin:70px 0}
+    .benefit-grid{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:25px;text-align:center}
+    .benefit-grid h3{font:19px Georgia,serif;margin:10px 0}
+    .benefit-grid p{font-size:12px;color:var(--muted);line-height:1.6}
+    footer{background:#292522;color:white;padding:45px 22px}
+    .footer-inner{max-width:1200px;margin:auto;display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
+    footer p{color:#c9c1ba;font-size:12px;line-height:1.7}
+    .footer-logo{font:25px Georgia,serif;letter-spacing:.16em}
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:none}
+    .overlay.show{display:block}
+    .drawer{position:fixed;right:0;top:0;height:100%;width:min(470px,100%);background:var(--paper);z-index:21;transform:translateX(105%);transition:.3s;display:flex;flex-direction:column}
+    .drawer.open{transform:translateX(0)}
+    .drawer-head{padding:22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+    .drawer-head h2{font:25px Georgia,serif;margin:0}
+    .close{border:0;background:none;font-size:25px}
+    .cart-items{padding:15px 22px;overflow:auto;flex:1}
+    .cart-row{display:grid;grid-template-columns:75px 1fr auto;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+    .cart-row img{width:75px;height:95px;object-fit:cover}
+    .cart-row h4{font:16px Georgia,serif;margin:3px 0 7px}
+    .cart-row small{color:var(--muted)}
+    .qty{display:flex;align-items:center;gap:10px;margin-top:9px}
+    .qty button{border:1px solid var(--line);background:white;width:25px;height:25px}
+    .remove{border:0;background:none;color:var(--rose-dark);font-size:11px}
+    .cart-bottom{border-top:1px solid var(--line);padding:20px 22px}
+    .total-line{display:flex;justify-content:space-between;margin:8px 0;font-size:13px}
+    .grand{font-weight:bold;font-size:17px;padding-top:10px;border-top:1px solid var(--line)}
+    .cart-bottom .btn{width:100%;margin-top:15px}
+    .modal-wrap{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:15px}
+    .modal-wrap.show{display:flex}
+    .modal{background:var(--paper);width:min(620px,100%);max-height:92vh;overflow:auto;padding:26px}
+    .modal h2{font:29px Georgia,serif;margin:0 0 8px}
+    .modal p{font-size:12px;color:var(--muted);line-height:1.6}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+    .field{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+    .field.full{grid-column:1/-1}
+    .field label{font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+    .field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid var(--line);background:white}
+    .checkout-summary{background:var(--cream);padding:14px;margin:15px 0}
+    .notice{font-size:11px;color:#775d36;background:#f7f0e4;padding:11px;line-height:1.5;margin:12px 0}
+    .empty{text-align:center;color:var(--muted);padding:45px 10px}
+    .toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:var(--ink);color:white;padding:13px 20px;font-size:12px;z-index:50;opacity:0;transition:.25s;pointer-events:none}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    .orders{max-width:1200px;margin:0 auto 60px;padding:0 22px}
+    .order-card{border:1px solid var(--line);padding:15px;margin:12px 0;font-size:12px;line-height:1.6}
+    /* Métodos de pago */
+    .pay-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;margin:18px 0 9px;font-weight:bold}
+    .pay-list{display:grid;gap:8px}
+    .pay-opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);background:white;padding:12px;cursor:pointer;font-size:12px;line-height:1.5}
+    .pay-opt.active{border-color:var(--ink);background:var(--cream)}
+    .pay-opt input{margin-top:3px}
+    .pay-opt b{display:block;font-size:13px}
+    .pay-opt span{color:var(--muted)}
+    .pay-panel{display:none;background:var(--cream);padding:13px;font-size:12px;line-height:1.6;border:1px solid var(--line)}
+    .pay-panel.show{display:block}
+    .pay-panel .field:first-child{margin-top:0}
+    .bank{padding:8px 0;border-bottom:1px solid var(--line)}
+    .bank:last-child{border:0}
+    .brand{font-size:11px;color:var(--green);font-weight:bold;min-height:14px}
+    .err{color:#a3332b;font-size:12px;white-space:pre-line;margin:12px 0}
+    @media(max-width:850px){.products{grid-template-columns:repeat(3,1fr)}.links{gap:12px}.hero-inner{min-height:360px}}
+    @media(max-width:650px){.detail-modal{grid-template-columns:1fr;max-height:92vh}.detail-image{min-height:250px;height:270px}.detail-info{padding:23px}.detail-name{font-size:25px}}
+    @media(max-width:600px){.nav{flex-wrap:wrap}.links{order:3;width:100%;justify-content:center;font-size:10px}.logo{font-size:22px}.hero{margin-top:12px}.hero-inner{min-height:390px}.category-grid{grid-template-columns:1fr}.category-card img{height:270px}.products{grid-template-columns:repeat(2,1fr);gap:18px 10px}.search-sort{width:100%}.search-sort input{flex:1;min-width:0}.benefit-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+  </style>
+</head>
+<body>
+  <div class="topbar">ENVÍOS A TODO ECUADOR · MODA PARA TODOS LOS DÍAS</div>
+  <header>
+    <nav class="nav">
+      <a class="logo" href="#">VÉRA STUDIO<span>WOMEN · MEN</span></a>
+      <div class="links">
+        <a href="#inicio">Inicio</a><a href="#catalogo" data-nav="Mujer">Mujer</a>
+        <a href="#catalogo" data-nav="Hombre">Hombre</a><a href="#catalogo">Colección</a>
+      </div>
+      <div class="nav-actions">
+        <button class="icon-btn" id="cartButton" aria-label="Abrir carrito">Bolsa <span class="count" id="cartCount">0</span></button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="inicio">
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <div class="eyebrow">Nueva temporada · 2026</div>
+          <h1>Viste tu<br>propia esencia.</h1>
+          <p>Prendas seleccionadas para acompañarte en cada momento. Descubre una forma de vestir auténtica, cómoda y atemporal.</p>
+          <a class="btn btn-light" href="#catalogo">EXPLORAR COLECCIÓN</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><div class="eyebrow">Encuentra tu estilo</div><h2>Compra por categoría</h2><p>Una colección pensada para todos.</p></div>
+      <div class="category-grid">
+        <a href="#catalogo" class="category-card" data-category="Mujer">
+          <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1000&q=80" alt="Moda femenina">
+          <div class="category-label"><h3>Mujer</h3><span>DESCUBRIR COLECCIÓN →</span></div>
+        </a>
+        <a href="#catalogo" class="category-card" data-category="Hombre">
+          <img src="https://images.unsplash.com/photo-1516257984-b1b4d707412e?auto=format&fit=crop&w=1000&q=80" alt="Moda masculina">
+          <div class="category-label"><h3>Hombre</h3><span>DESCUBRIR COLECCIÓN →</span></div>
+        </a>
+      </div>
+    </section>
+
+    <section class="section" id="catalogo">
+      <div class="section-head"><div class="eyebrow">VÉRA selection</div><h2>Nuestra colección</h2><p>Elige tus favoritos y agrégalos a tu bolsa.</p></div>
+      <div class="toolbar">
+        <div class="filters">
+          <button class="filter active" data-filter="Todos">Todos</button>
+          <button class="filter" data-filter="Mujer">Mujer</button>
+          <button class="filter" data-filter="Hombre">Hombre</button>
+        </div>
+        <div class="search-sort">
+          <input id="searchInput" type="search" placeholder="Buscar prendas..." aria-label="Buscar productos">
+          <select id="sortSelect" aria-label="Ordenar productos">
+            <option value="default">Destacados</option><option value="low">Menor precio</option><option value="high">Mayor precio</option>
+          </select>
+        </div>
+      </div>
+      <div class="products" id="productsGrid"></div>
+    </section>
+
+    <div class="detail-overlay" id="detailOverlay" onclick="closeDetail(event)">
+      <div class="detail-modal" id="detailModal" onclick="event.stopPropagation()"></div>
+    </div>
+
+    <section class="benefits">
+      <div class="benefit-grid">
+        <div><div>✦</div><h3>Estilo auténtico</h3><p>Prendas seleccionadas para expresar tu personalidad.</p></div>
+        <div><div>⌂</div><h3>Envíos nacionales</h3><p>Coordinamos la entrega de tus pedidos en Ecuador.</p></div>
+        <div><div>♡</div><h3>Compra con confianza</h3><p>Información clara de tu pedido y sus valores.</p></div>
+      </div>
+    </section>
+
+    <section class="orders" id="mis-pedidos">
+      <div class="section-head"><div class="eyebrow">Tu cuenta en este dispositivo</div><h2>Mis pedidos</h2><p>Pedidos de demostración guardados localmente en este navegador.</p></div>
+      <div id="ordersList"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div><div class="footer-logo">VÉRA STUDIO</div><p>Moda para mujer y hombre.<br>Ecuador · 2026</p></div>
+      <div><strong>ATENCIÓN AL CLIENTE</strong><p>Consultas sobre pedidos<br>Información de envíos<br>Políticas de cambios y devoluciones</p></div>
+      <div><strong>MÉTODOS DE PAGO</strong><p>Visa · Mastercard · Diners Club · Discover<br>Transferencia o depósito · De Una · PayPhone<br>Contra entrega</p></div>
+      <div><strong>INFORMACIÓN</strong><p>Los precios incluyen IVA 15 %.<br>© 2026 VÉRA STUDIO</p></div>
+    </div>
+  </footer>
+
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer" id="cartDrawer" aria-label="Carrito de compras">
+    <div class="drawer-head"><h2>Tu bolsa</h2><button class="close" id="closeCart" aria-label="Cerrar">×</button></div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-bottom" id="cartBottom"></div>
+  </aside>
+
+  <div class="modal-wrap" id="checkoutModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2>Finalizar compra</h2><button class="close" id="closeCheckout" aria-label="Cerrar">×</button>
+      </div>
+      <p>Completa tus datos y elige cómo quieres pagar. Los datos de facturación se usan para emitir tu factura electrónica.</p>
+      <form id="checkoutForm" novalidate>
+        <div class="form-grid">
+          <div class="field"><label for="customerName">Nombre completo</label><input id="customerName" required minlength="3" autocomplete="name"></div>
+          <div class="field"><label for="customerDoc">Cédula o RUC</label><input id="customerDoc" required inputmode="numeric" maxlength="13" autocomplete="off"></div>
+          <div class="field"><label for="customerEmail">Correo electrónico</label><input id="customerEmail" type="email" required autocomplete="email"></div>
+          <div class="field"><label for="customerPhone">Celular</label><input id="customerPhone" required inputmode="tel" placeholder="09XXXXXXXX" autocomplete="tel"></div>
+          <div class="field"><label for="customerCity">Ciudad</label><input id="customerCity" required autocomplete="address-level2"></div>
+          <div class="field full"><label for="customerAddress">Dirección de entrega</label><textarea id="customerAddress" rows="2" required autocomplete="street-address"></textarea></div>
+        </div>
+
+        <div class="pay-title">Método de pago</div>
+        <div class="pay-list" id="payList">
+          <label class="pay-opt"><input type="radio" name="payMethod" value="tarjeta"><div><b>Tarjeta de crédito o débito</b><span>Visa, Mastercard, Diners Club y Discover. Diferido según tu banco.</span></div></label>
+          <div class="pay-panel" id="panel-tarjeta">
+            <div class="form-grid">
+              <div class="field full"><label for="cardNumber">Número de tarjeta</label><input id="cardNumber" inputmode="numeric" autocomplete="cc-number" maxlength="23"><div class="brand" id="cardBrand"></div></div>
+              <div class="field full"><label for="cardName">Titular de la tarjeta</label><input id="cardName" autocomplete="cc-name"></div>
+              <div class="field"><label for="cardExp">Vence (MM/AA)</label><input id="cardExp" placeholder="MM/AA" maxlength="5" inputmode="numeric" autocomplete="cc-exp"></div>
+              <div class="field"><label for="cardCvv">CVV</label><input id="cardCvv" inputmode="numeric" maxlength="4" autocomplete="cc-csc"></div>
+              <div class="field full"><label for="cardTerm">Plazo</label>
+                <select id="cardTerm"><option>Corriente (contado)</option><option>Diferido 3 meses</option><option>Diferido 6 meses</option><option>Diferido 9 meses</option><option>Diferido 12 meses</option></select>
+              </div>
+            </div>
+          </div>
+
+          <label class="pay-opt"><input type="radio" name="payMethod" value="transferencia"><div><b>Transferencia o depósito bancario</b><span>Tu pedido se reserva por 24 horas mientras envías el comprobante.</span></div></label>
+          <div class="pay-panel" id="panel-transferencia"><div id="bankList"></div><div class="notice" style="margin-bottom:0">Envía el comprobante indicando tu número de pedido a <span id="payEmail"></span>.</div></div>
+
+          <label class="pay-opt"><input type="radio" name="payMethod" value="deuna"><div><b>De Una o PayPhone</b><span>Recibirás una solicitud de cobro en tu aplicación.</span></div></label>
+          <div class="pay-panel" id="panel-deuna">
+            <div class="field"><label for="payPhone">Celular registrado en De Una / PayPhone</label><input id="payPhone" inputmode="tel" placeholder="09XXXXXXXX"></div>
+          </div>
+
+          <label class="pay-opt"><input type="radio" name="payMethod" value="contraentrega"><div><b>Pago contra entrega (efectivo)</b><span>Pagas al recibir tu pedido. Sujeto a cobertura; te confirmaremos por WhatsApp o llamada.</span></div></label>
+          <div class="pay-panel" id="panel-contraentrega">Ten el valor exacto listo al momento de la entrega. Si no hay cobertura en tu zona, te propondremos otro método.</div>
+        </div>
+
+        <div class="checkout-summary" id="checkoutSummary"></div>
+        <div class="notice" id="paymentNotice">Tus datos de tarjeta no se guardan en este navegador. En esta versión de demostración el cobro con tarjeta es simulado.</div>
+        <div class="err" id="formErrors" role="alert"></div>
+        <button class="btn" style="width:100%" type="submit" id="submitOrder">CONFIRMAR PEDIDO</button>
+      </form>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // CONFIGURACIÓN: ajustar la tarifa si cambia la normativa tributaria.
+    const IVA_RATE = 0.15;
+    const CURRENCY = new Intl.NumberFormat('es-EC',{style:'currency',currency:'USD'});
+
+    // PAGOS: reemplaza estos datos por los reales de tu negocio.
+    const PAY_EMAIL = 'pagos@verastudio.ec';
+    const BANKS = [
+      {bank:'Banco Pichincha',type:'Cuenta corriente',number:'0000000000',holder:'VÉRA STUDIO',id:'RUC 1790000000001'},
+      {bank:'Banco Guayaquil',type:'Cuenta de ahorros',number:'0000000000',holder:'VÉRA STUDIO',id:'RUC 1790000000001'},
+      {bank:'Produbanco',type:'Cuenta corriente',number:'0000000000',holder:'VÉRA STUDIO',id:'RUC 1790000000001'}
+    ];
+    // true = el cobro con tarjeta se SIMULA (no se cobra nada). Para cobrar de verdad,
+    // pon false y completa processCardPayment() con tu pasarela (PayPhone, Datafast, Kushki...).
+    const CARD_DEMO_MODE = true;
+
+    // Precios ingresados como valores ANTES de IVA. Ajusta imágenes, stock y productos.
+    const products = [
+      {id:1,name:'Blusa Aura',category:'Mujer',type:'Blusas',price:22.00,stock:12,sizes:['S','M','L'],colors:['Marfil','Negro'],image:'https://images.unsplash.com/photo-1598554747436-c9293d6a588f?auto=format&fit=crop&w=700&q=85',tag:'Nuevo'},
+      {id:2,name:'Vestido Siena',category:'Mujer',type:'Vestidos',price:38.00,stock:8,sizes:['S','M','L'],colors:['Beige','Negro'],image:'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=700&q=80',tag:'Favorito'},
+      {id:3,name:'Pantalón Verona',category:'Mujer',type:'Pantalones',price:32.00,stock:10,sizes:['S','M','L','XL'],colors:['Arena','Azul'],image:'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=700&q=80',tag:''},
+      {id:4,name:'Chaqueta Nube',category:'Mujer',type:'Chaquetas',price:45.00,stock:5,sizes:['S','M','L'],colors:['Crema','Gris'],image:'https://images.unsplash.com/photo-1548126032-079a0fb0099d?auto=format&fit=crop&w=700&q=80',tag:'Nuevo'},
+      {id:5,name:'Camiseta Essential',category:'Hombre',type:'Camisetas',price:18.00,stock:20,sizes:['S','M','L','XL'],colors:['Blanco','Negro'],image:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80',tag:''},
+      {id:6,name:'Camisa Oxford',category:'Hombre',type:'Camisas',price:29.00,stock:9,sizes:['M','L','XL'],colors:['Celeste','Blanco'],image:'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=700&q=80',tag:'Clásico'},
+      {id:7,name:'Pantalón Urban',category:'Hombre',type:'Pantalones',price:35.00,stock:7,sizes:['S','M','L','XL'],colors:['Negro','Arena'],image:'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=700&q=80',tag:''},
+      {id:8,name:'Chaqueta Norte',category:'Hombre',type:'Chaquetas',price:52.00,stock:4,sizes:['M','L','XL'],colors:['Negro','Verde'],image:'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=700&q=80',tag:'Nuevo'}
+    ];
+
+    let activeFilter = 'Todos';
+    let currentDetail = null;
+    let detailSelection = {size:null,color:null,quantity:1};
+    let cart = JSON.parse(localStorage.getItem('vera_cart') || '[]').map(item=>({...item,key:item.key||`${item.id}-${item.size||''}-${item.color||''}`}));
+    let orders = JSON.parse(localStorage.getItem('vera_orders') || '[]');
+    const $ = id => document.getElementById(id);
+    const money = value => CURRENCY.format(value);
+    const saveCart = () => localStorage.setItem('vera_cart',JSON.stringify(cart));
+    const subtotal = () => cart.reduce((sum,item)=>sum+item.price*item.quantity,0);
+    const tax = () => Math.round(subtotal()*IVA_RATE*100)/100;
+    const total = () => subtotal()+tax();
+
+    function renderProducts(){
+      const term = $('searchInput').value.trim().toLowerCase();
+      let list = products.filter(p=>(activeFilter==='Todos'||p.category===activeFilter) &&
+        (p.name.toLowerCase().includes(term)||p.type.toLowerCase().includes(term)));
+      const sort = $('sortSelect').value;
+      if(sort==='low') list.sort((a,b)=>a.price-b.price);
+      if(sort==='high') list.sort((a,b)=>b.price-a.price);
+      $('productsGrid').innerHTML = list.length ? list.map(p=>`
+        <article class="product">
+          <div class="product-image" onclick="openDetail(${p.id})" style="cursor:pointer"><img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=700&q=80'">${p.tag?`<span class="tag">${p.tag}</span>`:''}</div>
+          <div class="product-info">
+            <div class="product-category">${p.category} · ${p.type}</div>
+            <div class="product-name">${p.name}</div>
+            <div class="price">${money(p.price*(1+IVA_RATE))}</div>
+            <div class="tax-note">IVA incluido · ${p.stock} disponibles</div>
+            <button class="add-btn" onclick="openDetail(${p.id})" ${p.stock===0?'disabled':''}>Ver opciones</button>
+          </div>
+        </article>`).join('') : '<div class="empty" style="grid-column:1/-1">No encontramos productos con esa búsqueda.</div>';
+    }
+
+    function openDetail(id){
+      const product=products.find(p=>p.id===id);
+      if(!product)return;
+      currentDetail=product;
+      detailSelection={size:product.sizes.length===1?product.sizes[0]:null,color:product.colors[0],quantity:1};
+      renderDetail();
+      $('detailOverlay').classList.add('show');
+      document.body.style.overflow='hidden';
+    }
+    function closeDetail(event){
+      if(event && event.target!==$('detailOverlay'))return;
+      $('detailOverlay').classList.remove('show');
+      document.body.style.overflow='';
+      currentDetail=null;
+    }
+    function renderDetail(){
+      const p=currentDetail;if(!p)return;
+      $('detailModal').innerHTML=`
+        <div class="detail-image">
+          <button class="detail-close" onclick="closeDetail()" aria-label="Cerrar">×</button>
+          <img src="${p.image}" alt="${p.name}" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=700&q=80'">
+        </div>
+        <div class="detail-info">
+          <div class="detail-category">${p.category} · ${p.type}</div>
+          <h2 class="detail-name">${p.name}</h2>
+          <div class="detail-price">${money(p.price*(1+IVA_RATE))} <span style="font-size:10px;color:var(--muted);font-weight:normal">IVA incluido</span></div>
+          <p class="detail-description">${p.description||'Prenda seleccionada de nuestra colección VÉRA STUDIO.'}</p>
+          <div class="option-group">
+            <div class="option-label">Talla <span>(selecciona una)</span></div>
+            <div class="size-options">${p.sizes.map(size=>`<button class="size-option ${detailSelection.size===size?'active':''}" onclick="selectDetailSize('${size}')">${size}</button>`).join('')}</div>
+          </div>
+          <div class="option-group">
+            <div class="option-label">Color <span>(selecciona uno)</span></div>
+            <div class="color-options">${p.colors.map(color=>`<button class="color-option ${detailSelection.color===color?'active':''}" onclick="selectDetailColor('${color}')"><span class="color-swatch" style="background:${color.toLowerCase()==='blanco'?'#fff':color.toLowerCase()==='negro'?'#171717':color.toLowerCase()==='azul'?'#8caac8':color.toLowerCase()==='verde'?'#526b59':color.toLowerCase()==='beige'?'#d8c8b0':'#b58a78'}"></span>${color}</button>`).join('')}</div>
+          </div>
+          <div class="detail-quantity"><strong>Cantidad</strong><div class="quantity-control"><button onclick="changeDetailQuantity(-1)">−</button><span>${detailSelection.quantity}</span><button onclick="changeDetailQuantity(1)">+</button></div></div>
+          <button class="detail-add" onclick="addFromDetail()">Agregar al carrito · ${money(p.price*detailSelection.quantity*(1+IVA_RATE))}</button>
+        </div>`;
+    }
+    function selectDetailSize(size){detailSelection.size=size;renderDetail();}
+    function selectDetailColor(color){detailSelection.color=color;renderDetail();}
+    function changeDetailQuantity(delta){
+      const max=currentDetail?currentDetail.stock:1;
+      detailSelection.quantity=Math.max(1,Math.min(max,detailSelection.quantity+delta));
+      renderDetail();
+    }
+    function addFromDetail(){
+      if(!currentDetail)return;
+      if(!detailSelection.size){toast('Selecciona una talla antes de continuar.');return;}
+      if(!detailSelection.color){toast('Selecciona un color antes de continuar.');return;}
+      addToCart(currentDetail.id,detailSelection.size,detailSelection.color,detailSelection.quantity);
+      closeDetail();
+    }
+    function addToCart(id,size,color,quantity){
+      const p=products.find(item=>item.id===id);if(!p)return;
+      const key=`${id}-${size}-${color}`;
+      const existing=cart.find(item=>item.key===key);
+      const currentTotal=cart.filter(item=>item.id===id).reduce((sum,item)=>sum+item.quantity,0);
+      if(currentTotal+quantity>p.stock){toast('No hay suficientes unidades disponibles.');return;}
+      if(existing)existing.quantity+=quantity;
+      else cart.push({key,id:p.id,name:p.name,price:p.price,image:p.image,size,color,quantity,stock:p.stock});
+      saveCart();renderCart();toast('Producto agregado a tu bolsa.');
+    }
+    function changeQty(key,delta){
+      const item=cart.find(x=>x.key===key);if(!item)return;
+      const totalOfProduct=cart.filter(x=>x.id===item.id).reduce((sum,x)=>sum+x.quantity,0);
+      if(delta>0 && totalOfProduct>=item.stock){toast('Stock máximo alcanzado.');return;}
+      item.quantity+=delta;
+      if(item.quantity<=0)cart=cart.filter(x=>x.key!==key);
+      saveCart();renderCart();
+    }
+    function removeItem(key){cart=cart.filter(x=>x.key!==key);saveCart();renderCart();}
+    function renderCart(){
+      $('cartCount').textContent=cart.reduce((n,x)=>n+x.quantity,0);
+      $('cartItems').innerHTML=cart.length?cart.map(item=>`
+        <div class="cart-row">
+          <img src="${item.image}" alt="${item.name}">
+          <div><h4>${item.name}</h4><small>Talla: ${item.size} · Color: ${item.color}<br>${money(item.price*(1+IVA_RATE))} · IVA incluido</small>
+            <div class="qty"><button onclick="changeQty('${item.key}',-1)">−</button><span>${item.quantity}</span><button onclick="changeQty('${item.key}',1)">+</button></div>
+            <button class="remove" onclick="removeItem('${item.key}')">Eliminar</button>
+          </div>
+          <strong>${money(item.price*item.quantity*(1+IVA_RATE))}</strong>
+        </div>`).join(''):'<div class="empty">Tu bolsa está vacía.<br>¡Descubre nuestra colección!</div>';
+      $('cartBottom').innerHTML=cart.length?`
+        <div class="total-line"><span>Subtotal (sin IVA)</span><span>${money(subtotal())}</span></div>
+        <div class="total-line"><span>IVA (${IVA_RATE*100}%)</span><span>${money(tax())}</span></div>
+        <div class="total-line grand"><span>Total</span><span>${money(total())}</span></div>
+        <button class="btn" id="checkoutButton">CONTINUAR CON LA COMPRA</button>`:'';
+      if(cart.length)$('checkoutButton').addEventListener('click',openCheckout);
+    }
+    function openCart(){$('overlay').classList.add('show');$('cartDrawer').classList.add('open');}
+    function closeCart(){$('overlay').classList.remove('show');$('cartDrawer').classList.remove('open');}
+    function openCheckout(){
+      if(!cart.length)return;
+      closeCart();
+      $('checkoutSummary').innerHTML=`
+        <div class="total-line"><span>Subtotal</span><strong>${money(subtotal())}</strong></div>
+        <div class="total-line"><span>IVA (${IVA_RATE*100}%)</span><strong>${money(tax())}</strong></div>
+        <div class="total-line grand"><span>Total a pagar</span><strong>${money(total())}</strong></div>`;
+      $('formErrors').textContent='';
+      $('checkoutModal').classList.add('show');
+    }
+    function closeCheckout(){$('checkoutModal').classList.remove('show');}
+    function toast(message){
+      $('toast').textContent=message;$('toast').classList.add('show');
+      setTimeout(()=>$('toast').classList.remove('show'),2300);
+    }
+    function renderOrders(){
+      $('ordersList').innerHTML=orders.length?orders.slice().reverse().map(o=>`
+        <div class="order-card"><strong>Pedido ${o.id}</strong> · ${new Date(o.date).toLocaleString('es-EC')}<br>
+        Cliente: ${escapeHtml(o.name)} · Total: <strong>${money(o.total)}</strong> (IVA ${money(o.iva)} incluido)<br>
+        Pago: ${escapeHtml(o.payment)}${o.paymentDetail?' · '+escapeHtml(o.paymentDetail):''}<br>Estado: <strong>${escapeHtml(o.status)}</strong>${o.note?'<br><span style="color:var(--muted)">'+escapeHtml(o.note)+'</span>':''}</div>`).join(''):'<div class="empty">Todavía no tienes pedidos registrados en este navegador.</div>';
+    }
+    function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+    /* ===== Validaciones y pagos (Ecuador) ===== */
+    function validCedula(c){
+      if(!/^\d{10}$/.test(c))return false;
+      const prov=+c.slice(0,2);
+      if(!((prov>=1&&prov<=24)||prov===30)||+c[2]>5)return false;
+      let sum=0;
+      for(let i=0;i<9;i++){let x=+c[i]*(i%2===0?2:1);if(x>9)x-=9;sum+=x;}
+      return (10-sum%10)%10===+c[9];
+    }
+    function validDoc(v){return /^\d{10}$/.test(v)?validCedula(v):(/^\d{13}$/.test(v)&&validCedula(v.slice(0,10))&&v.slice(10)==='001');}
+    function luhn(num){
+      let sum=0,alt=false;
+      for(let i=num.length-1;i>=0;i--){let d=+num[i];if(alt){d*=2;if(d>9)d-=9;}sum+=d;alt=!alt;}
+      return num.length>=13&&sum%10===0;
+    }
+    function cardBrand(n){
+      if(/^4/.test(n))return 'Visa';
+      if(/^(5[1-5]|2[2-7])/.test(n))return 'Mastercard';
+      if(/^(36|38|30[0-5])/.test(n))return 'Diners Club';
+      if(/^(6011|65)/.test(n))return 'Discover';
+      return '';
+    }
+    const validMobile = v => /^09\d{8}$/.test(v);
+
+    // Punto de integración con una pasarela real. En modo demo solo simula la aprobación.
+    // Con una pasarela real, NUNCA envíes el número de tarjeta a tu propio servidor:
+    // usa el formulario/token de la pasarela y confirma el pago desde tu servidor.
+    function processCardPayment(){
+      return new Promise(resolve=>setTimeout(()=>resolve({approved:true}),1200));
+    }
+
+    function selectedMethod(){const r=document.querySelector('input[name="payMethod"]:checked');return r?r.value:'';}
+    function updatePayUI(){
+      const m=selectedMethod();
+      document.querySelectorAll('.pay-opt').forEach(l=>l.classList.toggle('active',l.querySelector('input').checked));
+      ['tarjeta','transferencia','deuna','contraentrega'].forEach(k=>$('panel-'+k).classList.toggle('show',m===k));
+      $('paymentNotice').textContent = m==='tarjeta'
+        ? (CARD_DEMO_MODE?'Demostración: el cobro con tarjeta es simulado y no se realiza ningún cargo. Tus datos de tarjeta no se guardan.':'Tu pago se procesa de forma segura con la pasarela de pagos.')
+        : 'Tu pedido quedará registrado y se confirmará cuando el pago o la entrega estén coordinados.';
+    }
+    $('bankList').innerHTML=BANKS.map(b=>`<div class="bank"><strong>${escapeHtml(b.bank)}</strong><br>${escapeHtml(b.type)} N.º ${escapeHtml(b.number)}<br>${escapeHtml(b.holder)} · ${escapeHtml(b.id)}</div>`).join('');
+    $('payEmail').textContent=PAY_EMAIL;
+    document.querySelectorAll('input[name="payMethod"]').forEach(r=>r.addEventListener('change',updatePayUI));
+    $('cardNumber').addEventListener('input',e=>{
+      const n=e.target.value.replace(/\D/g,'').slice(0,19);
+      e.target.value=n.replace(/(.{4})/g,'$1 ').trim();
+      const b=cardBrand(n);$('cardBrand').textContent=b?('Tarjeta '+b):'';
+    });
+    $('cardExp').addEventListener('input',e=>{
+      let v=e.target.value.replace(/\D/g,'').slice(0,4);
+      if(v.length>2)v=v.slice(0,2)+'/'+v.slice(2);
+      e.target.value=v;
+    });
+
+    $('checkoutForm').addEventListener('submit',async event=>{
+      event.preventDefault();
+      if(!cart.length){toast('Tu bolsa está vacía.');closeCheckout();return;}
+      const E=[],val=id=>$(id).value.trim(),method=selectedMethod();
+      if(val('customerName').split(/\s+/).length<2)E.push('Escribe tu nombre y apellido.');
+      if(!validDoc(val('customerDoc')))E.push('Cédula o RUC no válido (RUC: 13 dígitos, termina en 001).');
+      if(!/^\S+@\S+\.\S+$/.test(val('customerEmail')))E.push('Correo electrónico no válido.');
+      if(!validMobile(val('customerPhone')))E.push('Celular no válido (10 dígitos, empieza con 09).');
+      if(!val('customerCity')||val('customerAddress').length<8)E.push('Completa ciudad y dirección de entrega.');
+      if(!method)E.push('Selecciona un método de pago.');
+      let cardDigits='';
+      if(method==='tarjeta'){
+        cardDigits=val('cardNumber').replace(/\D/g,'');
+        if(!luhn(cardDigits)||!cardBrand(cardDigits))E.push('Número de tarjeta no válido o marca no admitida (Visa, Mastercard, Diners, Discover).');
+        if(val('cardName').length<3)E.push('Escribe el nombre del titular de la tarjeta.');
+        const [mm,yy]=val('cardExp').split('/'),month=+mm,year=2000+(+yy||0),now=new Date();
+        if(!(month>=1&&month<=12)||year<now.getFullYear()||(year===now.getFullYear()&&month<now.getMonth()+1))E.push('Fecha de vencimiento no válida.');
+        if(!/^\d{3,4}$/.test(val('cardCvv')))E.push('CVV no válido.');
+      }
+      if(method==='deuna'&&!validMobile(val('payPhone')))E.push('Celular de De Una / PayPhone no válido.');
+      for(const item of cart){const p=products.find(x=>x.id===item.id);if(p&&item.quantity>p.stock)E.push('Stock insuficiente: '+item.name);}
+      $('formErrors').textContent=E.join('\n');
+      if(E.length)return;
+
+      const btn=$('submitOrder');btn.disabled=true;btn.textContent='PROCESANDO…';
+      let payment,paymentDetail='',status,note='';
+      if(method==='tarjeta'){
+        const result=await processCardPayment();
+        if(!result.approved){$('formErrors').textContent='El pago fue rechazado. Revisa los datos o prueba otro método.';btn.disabled=false;btn.textContent='CONFIRMAR PEDIDO';return;}
+        payment='Tarjeta '+cardBrand(cardDigits);
+        paymentDetail='····'+cardDigits.slice(-4)+' · '+$('cardTerm').value;
+        status=CARD_DEMO_MODE?'Pagado (simulación, sin cobro real)':'Pagado';
+      }else if(method==='transferencia'){
+        payment='Transferencia o depósito bancario';status='Pendiente de pago';
+        note='Transfiere '+money(total())+' y envía el comprobante a '+PAY_EMAIL+'. El pedido se reserva 24 horas.';
+      }else if(method==='deuna'){
+        payment='De Una / PayPhone';paymentDetail='Cel. '+val('payPhone');status='Pendiente de cobro';
+        note='Aprueba la solicitud de cobro de '+money(total())+' en tu aplicación.';
+      }else{
+        payment='Pago contra entrega (efectivo)';status='Pendiente de coordinación';
+        note='Ten listo '+money(total())+' en efectivo al recibir tu pedido.';
+      }
+      const order={
+        id:'VERA-'+Date.now().toString().slice(-8),
+        date:new Date().toISOString(),
+        name:val('customerName'),
+        document:val('customerDoc'),
+        email:val('customerEmail'),
+        phone:val('customerPhone'),
+        city:val('customerCity'),
+        address:val('customerAddress'),
+        payment,paymentDetail,note,
+        items:cart.map(x=>({...x})),
+        subtotal:subtotal(),ivaRate:IVA_RATE,iva:tax(),total:total(),
+        status
+      };
+      // Se descuenta el stock del pedido registrado.
+      cart.forEach(i=>{const p=products.find(x=>x.id===i.id);if(p)p.stock=Math.max(0,p.stock-i.quantity);});
+      orders.push(order);
+      localStorage.setItem('vera_orders',JSON.stringify(orders));
+      cart=[];saveCart();renderCart();renderOrders();renderProducts();closeCheckout();
+      $('checkoutForm').reset();updatePayUI();$('cardBrand').textContent='';
+      btn.disabled=false;btn.textContent='CONFIRMAR PEDIDO';
+      toast('Pedido '+order.id+' registrado.');
+      $('mis-pedidos').scrollIntoView({behavior:'smooth'});
+    });
+
+    document.querySelectorAll('[data-filter]').forEach(btn=>btn.addEventListener('click',()=>{
+      activeFilter=btn.dataset.filter;
+      document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b===btn));
+      renderProducts();
+    }));
+    document.querySelectorAll('[data-category],[data-nav]').forEach(el=>el.addEventListener('click',()=>{
+      const category=el.dataset.category||el.dataset.nav;
+      if(category){activeFilter=category;document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===category));renderProducts();}
+    }));
+    $('searchInput').addEventListener('input',renderProducts);
+    $('sortSelect').addEventListener('change',renderProducts);
+    $('cartButton').addEventListener('click',openCart);
+    $('closeCart').addEventListener('click',closeCart);
+    $('overlay').addEventListener('click',closeCart);
+    $('closeCheckout').addEventListener('click',closeCheckout);
+    $('checkoutModal').addEventListener('click',e=>{if(e.target===$('checkoutModal'))closeCheckout();});
+
+    renderProducts();renderCart();renderOrders();updatePayUI();
+  </script>
+</body>
+</html>
