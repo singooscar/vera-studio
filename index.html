@@ -644,14 +644,20 @@
       return cardData;
     }
 
+    let cardNameEditedManually = false;
+    let payPhoneEditedManually = false;
+
     function prefillDemoCardFields() {
       if (!CARD_DEMO_MODE) return;
       const demo = getSessionDemoCard();
       $('cardNumber').value = demo.formattedNumber;
       $('cardBrand').textContent = demo.brand ? ('Tarjeta ' + demo.brand) : '';
-      $('cardName').value = demo.holder;
+      const typedName = $('customerName').value.trim();
+      $('cardName').value = typedName ? typedName.toUpperCase() : demo.holder;
       $('cardExp').value = demo.exp;
       $('cardCvv').value = demo.cvv;
+      cardNameEditedManually = false;
+      payPhoneEditedManually = false;
     }
 
     // Punto de integración con una pasarela real. En modo demo solo simula la aprobación.
@@ -666,6 +672,14 @@
       const m=selectedMethod();
       document.querySelectorAll('.pay-opt').forEach(l=>l.classList.toggle('active',l.querySelector('input').checked));
       ['tarjeta','transferencia','deuna','contraentrega'].forEach(k=>$('panel-'+k).classList.toggle('show',m===k));
+      if (m === 'tarjeta' && !cardNameEditedManually) {
+        const typedName = $('customerName').value.trim();
+        if (typedName) $('cardName').value = typedName.toUpperCase();
+      }
+      if (m === 'deuna' && !payPhoneEditedManually) {
+        const typedPhone = $('customerPhone').value.trim();
+        if (typedPhone) $('payPhone').value = typedPhone;
+      }
       $('paymentNotice').textContent = m==='tarjeta'
         ? (CARD_DEMO_MODE?'Demostración: el cobro con tarjeta es simulado y no se realiza ningún cargo. Tus datos de tarjeta no se guardan.':'Tu pago se procesa de forma segura con la pasarela de pagos.')
         : 'Tu pedido quedará registrado y se confirmará cuando el pago o la entrega estén coordinados.';
@@ -673,6 +687,21 @@
     $('bankList').innerHTML=BANKS.map(b=>`<div class="bank"><strong>${escapeHtml(b.bank)}</strong><br>${escapeHtml(b.type)} N.º ${escapeHtml(b.number)}<br>${escapeHtml(b.holder)} · ${escapeHtml(b.id)}</div>`).join('');
     $('payEmail').textContent=PAY_EMAIL;
     document.querySelectorAll('input[name="payMethod"]').forEach(r=>r.addEventListener('change',updatePayUI));
+
+    // Autocompleta en tiempo real los datos ingresados al inicio hacia el método de pago
+    $('customerName').addEventListener('input',e=>{
+      if (!cardNameEditedManually) {
+        const v = e.target.value.trim();
+        $('cardName').value = v ? v.toUpperCase() : (CARD_DEMO_MODE ? getSessionDemoCard().holder : '');
+      }
+    });
+    $('cardName').addEventListener('input',()=>{ cardNameEditedManually = true; });
+    $('customerPhone').addEventListener('input',e=>{
+      if (!payPhoneEditedManually) {
+        $('payPhone').value = e.target.value.trim();
+      }
+    });
+    $('payPhone').addEventListener('input',()=>{ payPhoneEditedManually = true; });
     $('cardNumber').addEventListener('input',e=>{
       const n=e.target.value.replace(/\D/g,'').slice(0,19);
       e.target.value=n.replace(/(.{4})/g,'$1 ').trim();
