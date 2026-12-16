@@ -610,11 +610,42 @@
       return digits + checkDigit;
     }
 
-    function getSessionDemoCard() {
+    function getSessionDemoProfile() {
       try {
-        const cached = sessionStorage.getItem('vera_demo_card');
+        const cached = sessionStorage.getItem('vera_demo_profile');
         if (cached) return JSON.parse(cached);
       } catch (e) {}
+
+      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+      const firstNames = ['Ana María', 'Carlos Andrés', 'Sofía Camila', 'Mateo Sebastián', 'Valeria Paz', 'Diego Alejandro', 'Camila Fernanda', 'Lucas Martín', 'Daniela Belén', 'Gabriel Nicolás'];
+      const lastNames = ['Torres', 'Vega', 'Mora', 'León', 'Castro', 'Andrade', 'Salazar', 'Paredes', 'Zambrano', 'Cárdenas', 'Mendoza', ' Cevallos'];
+      const cities = [
+        { city: 'Quito', streets: ['Av. Amazonas N34-120 y Naciones Unidas', 'Av. República de El Salvador N36-84 y Suecia', 'Av. 6 de Diciembre N24-520 y Colón'] },
+        { city: 'Guayaquil', streets: ['Av. Francisco de Orellana Mz. 112 Solar 4', 'Av. 9 de Octubre 425 y Córdova', 'Cdla. Kennedy Norte Calle Nahím Isaías 210'] },
+        { city: 'Cuenca', streets: ['Av. Solano 4-78 y Remigio Crespo', 'Calle Larga 8-45 y Benigno Malo', 'Av. Ordóñez Lasso 5-55 y Los Cedros'] },
+        { city: 'Ambato', streets: ['Av. Cevallos 14-32 y Mera', 'Av. Los Guaytambos 08-19 y Montalvo'] },
+        { city: 'Manta', streets: ['Av. Malecón Jaime Chávez y Calle 23', 'Av. Flavio Reyes y Calle 29'] }
+      ];
+      const domains = ['gmail.com', 'hotmail.com', 'outlook.es', 'yahoo.com'];
+
+      const first = pick(firstNames).trim();
+      const last1 = pick(lastNames).trim();
+      let last2 = pick(lastNames).trim();
+      if (last2 === last1) last2 = 'Espinosa';
+      const fullName = `${first} ${last1} ${last2}`;
+
+      const cleanSlug = str => str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const emailNum = Math.floor(10 + Math.random() * 90);
+      const email = `${cleanSlug(first.split(' ')[0])}.${cleanSlug(last1)}${emailNum}@${pick(domains)}`;
+
+      let doc = '';
+      for (let i = 0; i < 10; i++) doc += Math.floor(Math.random() * 10);
+
+      let phone = '09';
+      for (let i = 0; i < 8; i++) phone += Math.floor(Math.random() * 10);
+
+      const loc = pick(cities);
+      const address = pick(loc.streets);
 
       const brands = [
         { prefix: '4532', len: 16 },
@@ -622,17 +653,22 @@
         { prefix: '6011', len: 16 },
         { prefix: '36',   len: 14 }
       ];
-      const holders = ['ANA MARIA TORRES', 'CARLOS ANDRES VEGA', 'SOFIA CAMILA MORA', 'MATEO SEBASTIAN LEON', 'VALERIA PAZ CASTRO'];
-      const chosen = brands[Math.floor(Math.random() * brands.length)];
+      const chosen = pick(brands);
       const rawNumber = generateLuhnNumber(chosen.prefix, chosen.len);
       const formattedNumber = rawNumber.replace(/(.{4})/g, '$1 ').trim();
       const month = String(Math.floor(Math.random() * 12) + 1).padStart(2, '0');
       const nowYY = new Date().getFullYear() % 100;
       const year = String(nowYY + 2 + Math.floor(Math.random() * 4)).padStart(2, '0');
       const cvv = String(Math.floor(100 + Math.random() * 900));
-      const holder = holders[Math.floor(Math.random() * holders.length)];
+      const holder = fullName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
 
-      const cardData = {
+      const profile = {
+        fullName,
+        doc,
+        email,
+        phone,
+        city: loc.city,
+        address,
         rawNumber,
         formattedNumber,
         brand: cardBrand(rawNumber),
@@ -640,8 +676,8 @@
         exp: `${month}/${year}`,
         cvv
       };
-      try { sessionStorage.setItem('vera_demo_card', JSON.stringify(cardData)); } catch (e) {}
-      return cardData;
+      try { sessionStorage.setItem('vera_demo_profile', JSON.stringify(profile)); } catch (e) {}
+      return profile;
     }
 
     let cardNameEditedManually = false;
@@ -649,11 +685,17 @@
 
     function prefillDemoCardFields() {
       if (!CARD_DEMO_MODE) return;
-      const demo = getSessionDemoCard();
+      const demo = getSessionDemoProfile();
+      $('customerName').value = demo.fullName;
+      $('customerDoc').value = demo.doc;
+      $('customerEmail').value = demo.email;
+      $('customerPhone').value = demo.phone;
+      $('customerCity').value = demo.city;
+      $('customerAddress').value = demo.address;
+      $('payPhone').value = demo.phone;
       $('cardNumber').value = demo.formattedNumber;
       $('cardBrand').textContent = demo.brand ? ('Tarjeta ' + demo.brand) : '';
-      const typedName = $('customerName').value.trim();
-      $('cardName').value = typedName ? typedName.toUpperCase() : demo.holder;
+      $('cardName').value = demo.holder;
       $('cardExp').value = demo.exp;
       $('cardCvv').value = demo.cvv;
       cardNameEditedManually = false;
@@ -692,7 +734,8 @@
     $('customerName').addEventListener('input',e=>{
       if (!cardNameEditedManually) {
         const v = e.target.value.trim();
-        $('cardName').value = v ? v.toUpperCase() : (CARD_DEMO_MODE ? getSessionDemoCard().holder : '');
+        const cleanUpper = v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+        $('cardName').value = cleanUpper || (CARD_DEMO_MODE ? getSessionDemoProfile().holder : '');
       }
     });
     $('cardName').addEventListener('input',()=>{ cardNameEditedManually = true; });
