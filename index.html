@@ -573,16 +573,12 @@
     }
     function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
-    /* ===== Validaciones y pagos (Ecuador) ===== */
+    /* ===== Validaciones y pagos (Ecuador - Modo Demo flexible) ===== */
+    // Acepta cualquier cédula inventada de 10 dígitos numéricos (o RUC de 13 dígitos terminando en 001)
     function validCedula(c){
-      if(!/^\d{10}$/.test(c))return false;
-      const prov=+c.slice(0,2);
-      if(!((prov>=1&&prov<=24)||prov===30)||+c[2]>5)return false;
-      let sum=0;
-      for(let i=0;i<9;i++){let x=+c[i]*(i%2===0?2:1);if(x>9)x-=9;sum+=x;}
-      return (10-sum%10)%10===+c[9];
+      return /^\d{10}$/.test(c);
     }
-    function validDoc(v){return /^\d{10}$/.test(v)?validCedula(v):(/^\d{13}$/.test(v)&&validCedula(v.slice(0,10))&&v.slice(10)==='001');}
+    function validDoc(v){return /^\d{10}$/.test(v) || (/^\d{13}$/.test(v) && v.slice(10)==='001');}
     function luhn(num){
       let sum=0,alt=false;
       for(let i=num.length-1;i>=0;i--){let d=+num[i];if(alt){d*=2;if(d>9)d-=9;}sum+=d;alt=!alt;}
@@ -596,6 +592,67 @@
       return '';
     }
     const validMobile = v => /^09\d{8}$/.test(v);
+
+    // Genera datos de tarjeta de prueba válidos (Luhn) por cada sesión de navegador
+    function generateLuhnNumber(prefix, totalLength) {
+      let digits = prefix;
+      while (digits.length < totalLength - 1) {
+        digits += Math.floor(Math.random() * 10);
+      }
+      let sum = 0, alt = true;
+      for (let i = digits.length - 1; i >= 0; i--) {
+        let d = +digits[i];
+        if (alt) { d *= 2; if (d > 9) d -= 9; }
+        sum += d;
+        alt = !alt;
+      }
+      const checkDigit = (10 - (sum % 10)) % 10;
+      return digits + checkDigit;
+    }
+
+    function getSessionDemoCard() {
+      try {
+        const cached = sessionStorage.getItem('vera_demo_card');
+        if (cached) return JSON.parse(cached);
+      } catch (e) {}
+
+      const brands = [
+        { prefix: '4532', len: 16 },
+        { prefix: '5412', len: 16 },
+        { prefix: '6011', len: 16 },
+        { prefix: '36',   len: 14 }
+      ];
+      const holders = ['ANA MARIA TORRES', 'CARLOS ANDRES VEGA', 'SOFIA CAMILA MORA', 'MATEO SEBASTIAN LEON', 'VALERIA PAZ CASTRO'];
+      const chosen = brands[Math.floor(Math.random() * brands.length)];
+      const rawNumber = generateLuhnNumber(chosen.prefix, chosen.len);
+      const formattedNumber = rawNumber.replace(/(.{4})/g, '$1 ').trim();
+      const month = String(Math.floor(Math.random() * 12) + 1).padStart(2, '0');
+      const nowYY = new Date().getFullYear() % 100;
+      const year = String(nowYY + 2 + Math.floor(Math.random() * 4)).padStart(2, '0');
+      const cvv = String(Math.floor(100 + Math.random() * 900));
+      const holder = holders[Math.floor(Math.random() * holders.length)];
+
+      const cardData = {
+        rawNumber,
+        formattedNumber,
+        brand: cardBrand(rawNumber),
+        holder,
+        exp: `${month}/${year}`,
+        cvv
+      };
+      try { sessionStorage.setItem('vera_demo_card', JSON.stringify(cardData)); } catch (e) {}
+      return cardData;
+    }
+
+    function prefillDemoCardFields() {
+      if (!CARD_DEMO_MODE) return;
+      const demo = getSessionDemoCard();
+      $('cardNumber').value = demo.formattedNumber;
+      $('cardBrand').textContent = demo.brand ? ('Tarjeta ' + demo.brand) : '';
+      $('cardName').value = demo.holder;
+      $('cardExp').value = demo.exp;
+      $('cardCvv').value = demo.cvv;
+    }
 
     // Punto de integración con una pasarela real. En modo demo solo simula la aprobación.
     // Con una pasarela real, NUNCA envíes el número de tarjeta a tu propio servidor:
@@ -632,7 +689,7 @@
       if(!cart.length){toast('Tu bolsa está vacía.');closeCheckout();return;}
       const E=[],val=id=>$(id).value.trim(),method=selectedMethod();
       if(val('customerName').split(/\s+/).length<2)E.push('Escribe tu nombre y apellido.');
-      if(!validDoc(val('customerDoc')))E.push('Cédula o RUC no válido (RUC: 13 dígitos, termina en 001).');
+      if(!validDoc(val('customerDoc')))E.push('Cédula o RUC no válido (Cédula: 10 dígitos numéricos; RUC: 13 dígitos terminando en 001).');
       if(!/^\S+@\S+\.\S+$/.test(val('customerEmail')))E.push('Correo electrónico no válido.');
       if(!validMobile(val('customerPhone')))E.push('Celular no válido (10 dígitos, empieza con 09).');
       if(!val('customerCity')||val('customerAddress').length<8)E.push('Completa ciudad y dirección de entrega.');
@@ -766,7 +823,7 @@
       orders.push(order);
       localStorage.setItem('vera_orders',JSON.stringify(orders));
       cart=[];saveCart();renderCart();renderOrders();renderProducts();closeCheckout();
-      $('checkoutForm').reset();updatePayUI();$('cardBrand').textContent='';
+      $('checkoutForm').reset();prefillDemoCardFields();updatePayUI();
       btn.disabled=false;btn.textContent='CONFIRMAR PEDIDO';
       toast('Pedido '+order.id+' registrado.');
       $('mis-pedidos').scrollIntoView({behavior:'smooth'});
@@ -793,6 +850,7 @@
     (async function initStore() {
       renderCart();
       renderOrders();
+      prefillDemoCardFields();
       updatePayUI();
       await syncStockFromSupabase();
       renderProducts();
